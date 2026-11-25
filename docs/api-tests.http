@@ -1,0 +1,29 @@
+### 1. Thêm dịch vụ
+POST http://127.0.0.1:3000/api/services
+Content-Type: application/json
+
+{
+  "name": "Cắt tóc nam",
+  "price": 80000,
+  "duration_minutes": 30
+}
+
+### 2. Thêm nhân viên
+POST http://127.0.0.1:3000/api/staff
+Content-Type: application/json
+
+{
+  "full_name": "Nguyễn Văn An",
+  "phone": "0901234567"
+}
+
+### 3. Gán dịch vụ cho nhân viên
+PUT http://127.0.0.1:3000/api/staff/1/services
+Content-Type: application/json
+
+{
+  "service_ids": [1]
+}
+
+### 4. Xem dịch vụ của nhân viên
+GET http://127.0.0.1:3000/api/staff/1/services
