@@ -11,6 +11,7 @@ app.use('/api/staff', require('./routes/staff'));
 app.use('/api/shifts', require('./routes/shifts'));
 app.use('/api/availability', require('./routes/availability'));
 app.use('/api/bookings', require('./routes/bookings'));
+app.use('/api/stats', require('./routes/stats'));
 
 app.get('/health', async (req, res) => {
     try {

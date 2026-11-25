@@ -96,3 +96,33 @@ GET http://127.0.0.1:3000/api/bookings?phone=0912345678
 
 ### 14. Hủy lịch
 PATCH http://127.0.0.1:3000/api/bookings/1/cancel
+
+### 15. Xác nhận lịch (thay số 2 bằng id lịch đặt ở request 8)
+PATCH http://127.0.0.1:3000/api/bookings/3/status
+Content-Type: application/json
+
+{
+  "status": "confirmed"
+}
+
+### 16. Bắt đầu phục vụ
+PATCH http://127.0.0.1:3000/api/bookings/3/status
+Content-Type: application/json
+
+{
+  "status": "in_progress"
+}
+
+### 17. Hoàn thành
+PATCH http://127.0.0.1:3000/api/bookings/3/status
+Content-Type: application/json
+
+{
+  "status": "completed"
+}
+
+### 18. Thống kê toàn bộ
+GET http://127.0.0.1:3000/api/stats
+
+### 19. Thống kê theo khoảng ngày
+GET http://127.0.0.1:3000/api/stats?from=2026-11-01&to=2026-11-30
