@@ -44,3 +44,55 @@ GET http://127.0.0.1:3000/api/shifts?staff_id=1&date=2026-11-27
 
 ### 7. Xem khung giờ còn trống
 GET http://127.0.0.1:3000/api/availability?service_id=1&date=2026-11-27
+
+### 8. Đặt lịch (khách Bình, 09:00 ngày 27/11)
+POST http://127.0.0.1:3000/api/bookings
+Content-Type: application/json
+
+{
+  "customer_name": "Trần Thị Bình",
+  "customer_phone": "0912345678",
+  "staff_id": 1,
+  "service_id": 1,
+  "date": "2026-11-27",
+  "time": "09:00"
+}
+
+### 9. Đặt trùng giờ (phải bị từ chối)
+POST http://127.0.0.1:3000/api/bookings
+Content-Type: application/json
+
+{
+  "customer_name": "Lê Văn Cường",
+  "customer_phone": "0987654321",
+  "staff_id": 1,
+  "service_id": 1,
+  "date": "2026-11-27",
+  "time": "09:00"
+}
+
+### 10. Xem lại khung giờ trống (mất 09:00)
+GET http://127.0.0.1:3000/api/availability?service_id=1&date=2026-11-27
+
+### 11. Đổi lịch sang 10:00
+PUT http://127.0.0.1:3000/api/bookings/1/reschedule
+Content-Type: application/json
+
+{
+  "date": "2026-11-27",
+  "time": "10:00"
+}
+
+### 12. Xác nhận lịch
+PATCH http://127.0.0.1:3000/api/bookings/1/status
+Content-Type: application/json
+
+{
+  "status": "confirmed"
+}
+
+### 13. Tra cứu lịch sử theo số điện thoại
+GET http://127.0.0.1:3000/api/bookings?phone=0912345678
+
+### 14. Hủy lịch
+PATCH http://127.0.0.1:3000/api/bookings/1/cancel
