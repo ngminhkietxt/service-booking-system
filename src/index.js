@@ -8,6 +8,8 @@ app.use(cors());
 app.use(express.json());
 app.use('/api/services', require('./routes/services'));
 app.use('/api/staff', require('./routes/staff'));
+app.use('/api/shifts', require('./routes/shifts'));
+app.use('/api/availability', require('./routes/availability'));
 
 app.get('/health', async (req, res) => {
     try {

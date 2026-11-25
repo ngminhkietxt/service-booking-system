@@ -27,3 +27,20 @@ Content-Type: application/json
 
 ### 4. Xem dịch vụ của nhân viên
 GET http://127.0.0.1:3000/api/staff/1/services
+
+### 5. Tạo ca làm việc
+POST http://127.0.0.1:3000/api/shifts
+Content-Type: application/json
+
+{
+  "staff_id": 1,
+  "work_date": "2026-11-27",
+  "start_time": "09:00",
+  "end_time": "12:00"
+}
+
+### 6. Xem ca làm việc
+GET http://127.0.0.1:3000/api/shifts?staff_id=1&date=2026-11-27
+
+### 7. Xem khung giờ còn trống
+GET http://127.0.0.1:3000/api/availability?service_id=1&date=2026-11-27
