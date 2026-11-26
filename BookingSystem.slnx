@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BookingSystem.BUS/BookingSystem.BUS.csproj" />
+  <Project Path="BookingSystem.DAO/BookingSystem.DAO.csproj" />
+  <Project Path="BookingSystem.DTO/BookingSystem.DTO.csproj" />
+  <Project Path="BookingSystem.Web/BookingSystem.Web.csproj" />
+</Solution>
