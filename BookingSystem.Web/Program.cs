@@ -5,10 +5,17 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Render cấp cổng qua biến môi trường PORT
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrEmpty(port))
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<BookingDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        npgsql => npgsql.EnableRetryOnFailure(3, TimeSpan.FromSeconds(5), null)));
 
 // Đăng ký DAO và BUS
 builder.Services.AddScoped<ServiceDAO>();
@@ -21,6 +28,8 @@ builder.Services.AddScoped<AvailabilityDAO>();
 builder.Services.AddScoped<AvailabilityBUS>();
 builder.Services.AddScoped<BookingDAO>();
 builder.Services.AddScoped<BookingBUS>();
+builder.Services.AddScoped<StatsDAO>();
+builder.Services.AddScoped<StatsBUS>();
 
 var app = builder.Build();
 
@@ -48,5 +57,7 @@ app.MapControllers();
 
 app.MapGet("/health", async (BookingDbContext db) =>
     Results.Ok(new { status = "ok", services = await db.Services.CountAsync() }));
+
+app.MapGet("/", () => Results.Redirect("/swagger"));
 
 app.Run();
