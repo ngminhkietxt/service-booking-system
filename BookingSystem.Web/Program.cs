@@ -13,8 +13,29 @@ builder.Services.AddDbContext<BookingDbContext>(options =>
 // Đăng ký DAO và BUS
 builder.Services.AddScoped<ServiceDAO>();
 builder.Services.AddScoped<ServiceBUS>();
+builder.Services.AddScoped<StaffDAO>();
+builder.Services.AddScoped<StaffBUS>();
+builder.Services.AddScoped<ShiftDAO>();
+builder.Services.AddScoped<ShiftBUS>();
+builder.Services.AddScoped<AvailabilityDAO>();
+builder.Services.AddScoped<AvailabilityBUS>();
+builder.Services.AddScoped<BookingDAO>();
+builder.Services.AddScoped<BookingBUS>();
 
 var app = builder.Build();
+
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next();
+    }
+    catch (BusinessException ex)
+    {
+        context.Response.StatusCode = ex.StatusCode;
+        await context.Response.WriteAsJsonAsync(new { error = ex.Message });
+    }
+});
 
 app.MapOpenApi();
 app.UseSwaggerUI(options =>
