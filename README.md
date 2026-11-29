@@ -21,9 +21,25 @@ Hệ thống cho phép khách hàng đặt lịch sử dụng dịch vụ (cắt
 | Tầng | Vai trò |
 |---|---|
 | **DTO** (BookingSystem.DTO) | Định nghĩa dữ liệu vào/ra của API (request, response). |
-| **DAO** (BookingSystem.DAO) | Truy cập database qua Entity Framework Core. |
+| **DAO** (BookingSystem.DAO) | Truy cập database qua Entity Framework Core. Chứa các Model sinh từ database. |
 | **BUS** (BookingSystem.BUS) | Xử lý luật nghiệp vụ: kiểm tra trùng giờ, thứ tự trạng thái, tính khung giờ trống, thống kê. |
 | **Web** (BookingSystem.Web) | Controller nhận request, trả response; cấu hình Swagger. |
+
+Luồng xử lý một yêu cầu: Controller → BUS → DAO → Database.
+
+## Thiết kế database
+Gồm 6 bảng (câu lệnh tạo bảng nằm ở `database/schema.sql`):
+
+| Bảng | Nội dung |
+|---|---|
+| customers | Khách hàng (nhận diện bằng số điện thoại) |
+| staff | Nhân viên |
+| services | Dịch vụ: tên, giá, thời lượng (phút) |
+| staff_services | Nhân viên làm được những dịch vụ nào |
+| work_shifts | Ca làm việc của nhân viên theo ngày |
+| bookings | Lịch hẹn, kèm trạng thái và giá tại thời điểm đặt |
+
+Việc chống đặt trùng giờ được kiểm tra 2 lớp: trong code (tầng BUS) và bằng ràng buộc `EXCLUDE` của PostgreSQL trên bảng `bookings`. Nhờ vậy dù hai người đặt cùng một lúc vẫn không thể trùng giờ.
 
 ## Danh sách API
 
@@ -34,7 +50,7 @@ Hệ thống cho phép khách hàng đặt lịch sử dụng dịch vụ (cắt
 | POST | /api/Services | Thêm dịch vụ |
 | GET | /api/Services/{id} | Xem chi tiết dịch vụ |
 | PUT | /api/Services/{id} | Sửa dịch vụ |
-| DELETE | /api/Services/{id} | Xóa dịch vụ |
+| DELETE | /api/Services/{id} | Xóa dịch vụ (xóa mềm: ẩn đi, giữ lại lịch sử đặt lịch) |
 
 ### Nhân viên (Staff)
 | Phương thức | Đường dẫn | Chức năng |
@@ -43,7 +59,7 @@ Hệ thống cho phép khách hàng đặt lịch sử dụng dịch vụ (cắt
 | POST | /api/Staff | Thêm nhân viên |
 | GET | /api/Staff/{id} | Xem chi tiết nhân viên |
 | PUT | /api/Staff/{id} | Sửa nhân viên |
-| DELETE | /api/Staff/{id} | Xóa nhân viên |
+| DELETE | /api/Staff/{id} | Xóa nhân viên (xóa mềm: ẩn đi, giữ lại lịch sử đặt lịch) |
 | GET | /api/Staff/{id}/services | Xem các dịch vụ nhân viên làm được |
 | PUT | /api/Staff/{id}/services | Gán dịch vụ cho nhân viên |
 
@@ -62,7 +78,7 @@ Hệ thống cho phép khách hàng đặt lịch sử dụng dịch vụ (cắt
 ### Đặt lịch (Bookings)
 | Phương thức | Đường dẫn | Chức năng |
 |---|---|---|
-| GET | /api/Bookings | Xem lịch hẹn (lọc theo phone, status, date) – dùng để tra cứu lịch sử theo SĐT |
+| GET | /api/Bookings | Xem lịch hẹn (lọc theo phone, status, date), dùng để tra cứu lịch sử theo số điện thoại |
 | POST | /api/Bookings | Đặt lịch (báo 409 nếu trùng giờ) |
 | GET | /api/Bookings/{id} | Xem chi tiết lịch hẹn |
 | PUT | /api/Bookings/{id}/reschedule | Đổi ngày giờ / nhân viên |
@@ -84,5 +100,30 @@ https://service-booking-api-rql0.onrender.com/swagger
 
 Lưu ý: máy chủ dùng gói miễn phí của Render nên tự ngủ khi không dùng, lần truy cập đầu có thể mất khoảng 1 phút.
 
+## Cách chạy trên máy
+Yêu cầu: .NET 10 SDK và một database PostgreSQL (ví dụ Neon miễn phí).
+
+1. Tạo database, rồi chạy nội dung file `database/schema.sql` trong trình soạn SQL của database đó.
+2. Lưu chuỗi kết nối vào user-secrets (không ghi vào code và không đưa lên GitHub):
+```
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=...;Database=...;Username=...;Password=...;SSL Mode=Require" --project BookingSystem.Web
+```
+3. Chạy ứng dụng:
+```
+dotnet run --project BookingSystem.Web
+```
+4. Mở địa chỉ hiện trong terminal kèm đuôi `/swagger` (ví dụ http://localhost:5246/swagger).
+
+## Triển khai
+- Database: Neon (PostgreSQL miễn phí).
+- API: Render, build bằng `Dockerfile` ở thư mục gốc. Chuỗi kết nối được cấu hình bằng biến môi trường `ConnectionStrings__DefaultConnection` trên Render.
+
 ## Kiểm thử
-Kết quả kiểm thử API (25 trường hợp đúng và sai) xem tại [docs/test-cases.md](docs/
+Kết quả kiểm thử API (25 trường hợp đúng và sai) xem tại [docs/test-cases.md](docs/test-cases.md).
+
+## Thành viên và phân công
+| Thành viên | Công việc |
+|---|---|
+| Nguyễn Minh Kiệt | Thiết kế database, xây dựng API (4 tầng), triển khai lên Neon và Render |
+| Lương Gia Hân | Kiểm thử API, lập bảng kiểm thử (docs/test-cases.md) |
+| Ngô Phan Trâm Anh | Viết README, làm slide thuyết trình |
