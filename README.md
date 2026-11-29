@@ -1,1 +1,88 @@
-# service-booking-system
+# Hệ thống đặt lịch dịch vụ (Salon / Bảo dưỡng)
+
+## Giới thiệu
+Hệ thống cho phép khách hàng đặt lịch sử dụng dịch vụ (cắt tóc, bảo dưỡng...) với nhân viên phù hợp, đúng khung giờ còn trống. Chủ cửa hàng quản lý được dịch vụ, nhân viên, ca làm việc, trạng thái lịch hẹn và xem thống kê doanh thu.
+
+## Mục tiêu
+- Quản lý dịch vụ, nhân viên và ca làm việc.
+- Tự động tính khung giờ trống theo ca làm và lịch đã đặt.
+- Chống đặt trùng giờ, chống tạo ca chồng giờ.
+- Quản lý vòng đời lịch hẹn: pending → confirmed → in_progress → completed (hoặc cancelled).
+- Tra cứu lịch sử theo số điện thoại và thống kê doanh thu.
+
+## Công nghệ
+- **Backend:** ASP.NET Core Web API (.NET 10)
+- **ORM:** Entity Framework Core
+- **Database:** PostgreSQL trên Neon
+- **Triển khai:** Render (đóng gói bằng Docker)
+- **Tài liệu API:** Swagger / OpenAPI
+
+## Kiến trúc 4 tầng
+| Tầng | Vai trò |
+|---|---|
+| **DTO** (BookingSystem.DTO) | Định nghĩa dữ liệu vào/ra của API (request, response). |
+| **DAO** (BookingSystem.DAO) | Truy cập database qua Entity Framework Core. |
+| **BUS** (BookingSystem.BUS) | Xử lý luật nghiệp vụ: kiểm tra trùng giờ, thứ tự trạng thái, tính khung giờ trống, thống kê. |
+| **Web** (BookingSystem.Web) | Controller nhận request, trả response; cấu hình Swagger. |
+
+## Danh sách API
+
+### Dịch vụ (Services)
+| Phương thức | Đường dẫn | Chức năng |
+|---|---|---|
+| GET | /api/Services | Xem danh sách dịch vụ |
+| POST | /api/Services | Thêm dịch vụ |
+| GET | /api/Services/{id} | Xem chi tiết dịch vụ |
+| PUT | /api/Services/{id} | Sửa dịch vụ |
+| DELETE | /api/Services/{id} | Xóa dịch vụ |
+
+### Nhân viên (Staff)
+| Phương thức | Đường dẫn | Chức năng |
+|---|---|---|
+| GET | /api/Staff | Xem danh sách nhân viên |
+| POST | /api/Staff | Thêm nhân viên |
+| GET | /api/Staff/{id} | Xem chi tiết nhân viên |
+| PUT | /api/Staff/{id} | Sửa nhân viên |
+| DELETE | /api/Staff/{id} | Xóa nhân viên |
+| GET | /api/Staff/{id}/services | Xem các dịch vụ nhân viên làm được |
+| PUT | /api/Staff/{id}/services | Gán dịch vụ cho nhân viên |
+
+### Ca làm việc (Shifts)
+| Phương thức | Đường dẫn | Chức năng |
+|---|---|---|
+| GET | /api/Shifts | Xem ca làm (lọc theo staffId, date) |
+| POST | /api/Shifts | Tạo ca làm (báo 409 nếu chồng giờ) |
+| DELETE | /api/Shifts/{id} | Xóa ca làm |
+
+### Khung giờ trống (Availability)
+| Phương thức | Đường dẫn | Chức năng |
+|---|---|---|
+| GET | /api/Availability | Xem khung giờ trống theo serviceId, date (tùy chọn staffId), mỗi khung cách nhau 30 phút |
+
+### Đặt lịch (Bookings)
+| Phương thức | Đường dẫn | Chức năng |
+|---|---|---|
+| GET | /api/Bookings | Xem lịch hẹn (lọc theo phone, status, date) – dùng để tra cứu lịch sử theo SĐT |
+| POST | /api/Bookings | Đặt lịch (báo 409 nếu trùng giờ) |
+| GET | /api/Bookings/{id} | Xem chi tiết lịch hẹn |
+| PUT | /api/Bookings/{id}/reschedule | Đổi ngày giờ / nhân viên |
+| PATCH | /api/Bookings/{id}/status | Đổi trạng thái (phải đúng thứ tự, nhảy cóc báo 409) |
+| PATCH | /api/Bookings/{id}/cancel | Hủy lịch (hủy lại lịch đã hủy báo 409) |
+
+### Thống kê (Stats)
+| Phương thức | Đường dẫn | Chức năng |
+|---|---|---|
+| GET | /api/Stats | Thống kê theo khoảng from – to: tổng lượt đặt (không tính lịch hủy), số hoàn thành, số hủy, doanh thu (chỉ tính lịch hoàn thành), theo dịch vụ / nhân viên / ngày. Báo 400 nếu from sau to |
+
+### Khác
+| Phương thức | Đường dẫn | Chức năng |
+|---|---|---|
+| GET | /health | Kiểm tra máy chủ còn hoạt động |
+
+## Swagger
+https://service-booking-api-rql0.onrender.com/swagger
+
+Lưu ý: máy chủ dùng gói miễn phí của Render nên tự ngủ khi không dùng, lần truy cập đầu có thể mất khoảng 1 phút.
+
+## Kiểm thử
+Kết quả kiểm thử API (25 trường hợp đúng và sai) xem tại [docs/test-cases.md](docs/
