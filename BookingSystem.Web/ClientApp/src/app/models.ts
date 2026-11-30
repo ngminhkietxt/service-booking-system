@@ -34,6 +34,12 @@ export interface BookingRequest {
     note?: string | null;
 }
 
+export interface RescheduleRequest {
+    date: string;
+    time: string;
+    staffId?: number | null;
+}
+
 export interface BookingResponse {
     id: number;
     status: string;
@@ -48,3 +54,11 @@ export interface BookingResponse {
     serviceId: number;
     serviceName: string;
 }
+
+export const STATUS_LABELS: Record<string, string> = {
+    pending: 'Chờ xác nhận',
+    confirmed: 'Đã xác nhận',
+    in_progress: 'Đang phục vụ',
+    completed: 'Hoàn thành',
+    cancelled: 'Đã hủy',
+};

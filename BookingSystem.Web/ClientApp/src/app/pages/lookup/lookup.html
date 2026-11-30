@@ -1,0 +1,90 @@
+<div class="head">
+    <h1>Tra cứu lịch hẹn</h1>
+    <p>Nhập số điện thoại đã dùng khi đặt lịch để xem, đổi hoặc hủy lịch.</p>
+</div>
+
+<section class="search">
+    <input type="tel" placeholder="Số điện thoại, ví dụ 0901234567" [(ngModel)]="phone" (keyup.enter)="search()" />
+    <button type="button" class="go" [disabled]="!phoneOk() || loading()" (click)="search()">
+        {{ loading() ? 'Đang tìm...' : 'Tra cứu' }}
+    </button>
+</section>
+@if (phone() && !phoneOk()) {
+<p class="err">Số điện thoại gồm 10 hoặc 11 số, bắt đầu bằng 0</p>
+}
+@if (error()) { <p class="err-box">{{ error() }}</p> }
+@if (message()) { <p class="ok-box">{{ message() }}</p> }
+
+@if (searched()) {
+<div class="chips">
+    @for (f of filters; track f.key) {
+    <button type="button" class="chip" [class.sel]="filter() === f.key" (click)="filter.set(f.key)">{{ f.label
+        }}</button>
+    }
+</div>
+
+@if (all().length === 0) {
+<p class="empty">Không tìm thấy lịch hẹn nào với số điện thoại này.</p>
+} @else if (list().length === 0) {
+<p class="empty">Không có lịch nào ở trạng thái này.</p>
+}
+
+@for (b of list(); track b.id) {
+<article class="card">
+    <div class="top">
+        <div><span class="code">#{{ b.id }}</span><b>{{ b.serviceName }}</b></div>
+        <span class="st" [attr.data-s]="b.status">{{ labels[b.status] }}</span>
+    </div>
+    <div class="meta">
+        <div><span>Thời gian</span><b>{{ b.startTime }} – {{ b.endTime.slice(11) }}</b></div>
+        <div><span>Nhân viên</span><b>{{ b.staffName }}</b></div>
+        <div><span>Tổng tiền</span><b>{{ b.price | number }} đ</b></div>
+    </div>
+
+    @if (canChange(b)) {
+    <div class="actions">
+        <button type="button" class="ghost" (click)="startEdit(b)">Đổi lịch</button>
+        <button type="button" class="danger" (click)="cancel(b)">Hủy lịch</button>
+    </div>
+    }
+
+    @if (editing()?.id === b.id) {
+    <div class="edit">
+        <h3>Chọn thời gian mới</h3>
+        <label class="datepick">Ngày
+            <input type="date" [min]="minDate" [value]="newDate()" (change)="changeDate($any($event.target).value)" />
+        </label>
+        @if (loadingSlots()) {
+        <p class="hint">Đang tìm giờ trống...</p>
+        } @else if (avail(); as av) {
+        @if (av.staff.length === 0) {
+        <p class="hint">Ngày này chưa có nhân viên làm dịch vụ này. Hãy chọn ngày khác.</p>
+        }
+        @for (st of av.staff; track st.staffId) {
+        <div class="staff">
+            <b>{{ st.staffName }}</b>
+            @if (st.slots.length === 0) {
+            <p class="hint">Đã kín lịch trong ngày này.</p>
+            } @else {
+            <div class="slots">
+                @for (t of st.slots; track t) {
+                <button type="button" class="slot" [class.sel]="pick()?.staffId === st.staffId && pick()?.time === t"
+                    (click)="chooseSlot(st.staffId, t)">{{ t }}</button>
+                }
+            </div>
+            }
+        </div>
+        }
+        }
+        @if (editError()) { <p class="err-box">{{ editError() }}</p> }
+        <div class="actions">
+            <button type="button" class="go" [disabled]="!pick() || saving()" (click)="saveEdit()">
+                {{ saving() ? 'Đang lưu...' : 'Lưu thay đổi' }}
+            </button>
+            <button type="button" class="ghost" (click)="closeEdit()">Đóng</button>
+        </div>
+    </div>
+    }
+</article>
+}
+}
