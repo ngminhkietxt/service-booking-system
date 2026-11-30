@@ -29,8 +29,19 @@ export class ApiService {
         return this.http.get<BookingResponse[]>('/api/bookings', { params: { phone } });
     }
 
+    getAllBookings(date: string, status: string): Observable<BookingResponse[]> {
+        const params: Record<string, string> = {};
+        if (date) params['date'] = date;
+        if (status) params['status'] = status;
+        return this.http.get<BookingResponse[]>('/api/bookings', { params });
+    }
+
     cancelBooking(id: number): Observable<BookingResponse> {
         return this.http.patch<BookingResponse>(`/api/bookings/${id}/cancel`, {});
+    }
+
+    updateStatus(id: number, status: string): Observable<BookingResponse> {
+        return this.http.patch<BookingResponse>(`/api/bookings/${id}/status`, { status });
     }
 
     rescheduleBooking(id: number, req: RescheduleRequest): Observable<BookingResponse> {

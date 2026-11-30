@@ -1,0 +1,70 @@
+<section class="filters">
+    <div class="presets">
+        <button type="button" class="chip" [class.sel]="preset() === 'all'" (click)="setPreset('all')">Tất cả</button>
+        <button type="button" class="chip" [class.sel]="preset() === '7'" (click)="setPreset('7')">7 ngày qua</button>
+        <button type="button" class="chip" [class.sel]="preset() === 'month'" (click)="setPreset('month')">Tháng
+            này</button>
+    </div>
+    <label>Từ ngày <input type="date" [value]="from()" (change)="setFrom($any($event.target).value)" /></label>
+    <label>Đến ngày <input type="date" [value]="to()" (change)="setTo($any($event.target).value)" /></label>
+</section>
+
+@if (error()) { <p class="err-box">{{ error() }}</p> }
+
+<div class="kpis">
+    <div class="kpi"><span>Lượt đặt (không tính lịch hủy)</span><b>{{ data().summary.totalBookings }}</b></div>
+    <div class="kpi"><span>Đã hoàn thành</span><b>{{ data().summary.completed }}</b></div>
+    <div class="kpi"><span>Đã hủy</span><b>{{ data().summary.cancelled }}</b><small>{{ cancelRate() }}% tổng số
+            lịch</small></div>
+    <div class="kpi hot"><span>Doanh thu</span><b>{{ data().summary.revenue | number }} đ</b><small>chỉ tính lịch đã
+            hoàn thành</small></div>
+    <div class="kpi"><span>Trung bình mỗi lượt hoàn thành</span><b>{{ avgRevenue() | number }} đ</b></div>
+</div>
+
+@if (loading()) {
+<p class="hint">Đang tải...</p>
+} @else if (isEmpty()) {
+<p class="hint">Chưa có lịch hẹn nào trong khoảng thời gian này.</p>
+} @else {
+<section class="panel">
+    <h2>Doanh thu theo ngày</h2>
+    @if (data().summary.revenue === 0) {
+    <p class="hint">Chưa có lịch hoàn thành nên chưa có doanh thu.</p>
+    }
+    <div class="cols">
+        @for (d of days(); track d.date) {
+        <div class="col" [title]="d.date + ': ' + d.bookings + ' lượt'">
+            <span class="val">{{ d.revenue | number }}</span>
+            <div class="bar" [style.height.%]="d.pct"></div>
+            <span class="lab">{{ d.label }}</span>
+            <span class="sub">{{ d.bookings }} lượt</span>
+        </div>
+        }
+    </div>
+</section>
+
+<div class="two">
+    <section class="panel">
+        <h2>Theo dịch vụ</h2>
+        @for (s of services(); track s.id) {
+        <div class="hrow">
+            <div class="hname"><b>{{ s.name }}</b><span>{{ s.bookings }} lượt · {{ s.revenue | number }} đ</span></div>
+            <div class="track">
+                <div class="fill" [style.width.%]="s.pct"></div>
+            </div>
+        </div>
+        }
+    </section>
+    <section class="panel">
+        <h2>Theo nhân viên</h2>
+        @for (s of staff(); track s.id) {
+        <div class="hrow">
+            <div class="hname"><b>{{ s.name }}</b><span>{{ s.bookings }} lượt · {{ s.revenue | number }} đ</span></div>
+            <div class="track">
+                <div class="fill alt" [style.width.%]="s.pct"></div>
+            </div>
+        </div>
+        }
+    </section>
+</div>
+}
