@@ -1,0 +1,62 @@
+.top {
+    background: #fff;
+    border-bottom: 1px solid #e3ecef;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.top-in {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: var(--primary-dark);
+    text-decoration: none;
+}
+
+.mark {
+    background: var(--primary);
+    color: #fff;
+    border-radius: 10px;
+    padding: 6px 8px;
+    font-size: 0.9rem;
+}
+
+nav {
+    display: flex;
+    gap: 8px;
+}
+
+nav a {
+    padding: 8px 16px;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--primary-dark);
+    font-weight: 500;
+}
+
+nav a:hover {
+    background: var(--soft);
+}
+
+nav a.on {
+    background: var(--primary);
+    color: #fff;
+}
+
+.page {
+    max-width: 1100px;
+    margin: 24px auto 48px;
+    padding: 0 16px;
+}

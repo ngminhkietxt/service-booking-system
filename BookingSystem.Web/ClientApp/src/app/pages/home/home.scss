@@ -1,0 +1,54 @@
+.hero {
+    padding: 48px 24px;
+    text-align: center;
+    background: linear-gradient(135deg, #028090, #02c39a);
+    color: #fff;
+    border-radius: 16px;
+    margin-bottom: 32px;
+
+    h1 {
+        margin: 0 0 8px;
+        font-size: 2rem;
+    }
+
+    p {
+        margin: 0;
+        opacity: 0.9;
+    }
+}
+
+.section-title {
+    margin: 0 0 16px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.price {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #028090;
+    margin: 8px 0 0;
+}
+
+.note {
+    color: #555;
+
+    &.error {
+        color: #b3261e;
+    }
+}
+
+.cta {
+    display: inline-block;
+    margin-top: 20px;
+    background: #fff;
+    color: #028090;
+    font-weight: 700;
+    padding: 12px 28px;
+    border-radius: 999px;
+    text-decoration: none;
+}

@@ -1,0 +1,129 @@
+<div class="head">
+    <h1>Đặt lịch giữ chỗ</h1>
+    <p>Chọn dịch vụ, ngày và giờ còn trống. Đặt xong là có lịch.</p>
+</div>
+
+@if (result(); as r) {
+<section class="done">
+    <div class="check">✓</div>
+    <h2>Đặt lịch thành công</h2>
+    <p class="muted">Mã lịch hẹn của bạn là <b>#{{ r.id }}</b>. Hãy nhớ số điện thoại để tra cứu về sau.</p>
+    <div class="done-box">
+        <div><span>Dịch vụ</span><b>{{ r.serviceName }}</b></div>
+        <div><span>Nhân viên</span><b>{{ r.staffName }}</b></div>
+        <div><span>Thời gian</span><b>{{ r.startTime }} – {{ r.endTime.slice(11) }}</b></div>
+        <div><span>Khách</span><b>{{ r.customerName }} · {{ r.customerPhone }}</b></div>
+        <div><span>Tổng tiền</span><b>{{ r.price | number }} đ</b></div>
+    </div>
+    <button type="button" class="btn" (click)="reset()">Đặt lịch khác</button>
+</section>
+} @else {
+<div class="layout">
+    <div class="steps">
+        <section class="step">
+            <header><span class="num" [class.on]="step1Done()">1</span>
+                <h2>Chọn dịch vụ</h2>
+            </header>
+            @if (loadError()) {
+            <p class="hint err">{{ loadError() }}</p>
+            } @else if (services().length === 0) {
+            <p class="hint">Đang tải dịch vụ...</p>
+            } @else {
+            <div class="tiles">
+                @for (s of services(); track s.id) {
+                <button type="button" class="tile" [class.sel]="service()?.id === s.id" (click)="pickService(s)">
+                    <b>{{ s.name }}</b>
+                    <span>{{ s.durationMinutes }} phút</span>
+                    <em>{{ s.price | number }} đ</em>
+                </button>
+                }
+            </div>
+            }
+        </section>
+
+        <section class="step">
+            <header><span class="num on">2</span>
+                <h2>Chọn ngày</h2>
+            </header>
+            <div class="days">
+                @for (d of days; track d.iso) {
+                <button type="button" class="day" [class.sel]="date() === d.iso" (click)="pickDate(d.iso)">
+                    <b>{{ d.label }}</b><span>{{ d.sub }}</span>
+                </button>
+                }
+                <label class="day cal" [class.sel]="isCustomDate()">
+                    <b>Ngày khác</b>
+                    <input type="date" [min]="minDate" [value]="date()"
+                        (change)="pickDate($any($event.target).value)" />
+                </label>
+            </div>
+        </section>
+
+        <section class="step">
+            <header><span class="num" [class.on]="step3Done()">3</span>
+                <h2>Chọn nhân viên và giờ</h2>
+            </header>
+            @if (!service()) {
+            <p class="hint">Hãy chọn dịch vụ trước để xem giờ còn trống.</p>
+            } @else if (loadingSlots()) {
+            <p class="hint">Đang tìm giờ trống...</p>
+            } @else if (availability(); as av) {
+            @if (av.staff.length === 0) {
+            <p class="hint">Ngày này chưa có nhân viên nào làm dịch vụ này. Hãy chọn ngày khác.</p>
+            }
+            @for (st of av.staff; track st.staffId) {
+            <div class="staff">
+                <div class="staff-head">
+                    <span class="avatar">{{ st.staffName.charAt(0) }}</span>
+                    <b>{{ st.staffName }}</b>
+                </div>
+                @if (st.slots.length === 0) {
+                <p class="hint">Đã kín lịch trong ngày này.</p>
+                } @else {
+                <div class="slots">
+                    @for (t of st.slots; track t) {
+                    <button type="button" class="slot" [class.sel]="staffId() === st.staffId && time() === t"
+                        (click)="pickSlot(st, t)">{{ t }}</button>
+                    }
+                </div>
+                }
+            </div>
+            }
+            }
+        </section>
+
+        <section class="step">
+            <header><span class="num" [class.on]="step4Done()">4</span>
+                <h2>Thông tin của bạn</h2>
+            </header>
+            <div class="form">
+                <label>Họ và tên<input type="text" placeholder="Nguyễn Văn A" [(ngModel)]="customerName" /></label>
+                <label>Số điện thoại
+                    <input type="tel" placeholder="0901234567" [(ngModel)]="customerPhone" />
+                    @if (customerPhone() && !phoneOk()) { <small class="err">Số điện thoại gồm 10 hoặc 11 số, bắt đầu
+                        bằng 0</small> }
+                </label>
+                <label class="full">Ghi chú (không bắt buộc)<textarea rows="2" [(ngModel)]="note"></textarea></label>
+            </div>
+        </section>
+    </div>
+
+    <aside class="ticket">
+        <div class="t-head">
+            <span class="t-title">PHIẾU HẸN</span>
+            <span class="badge" [class.ok]="canSubmit()">{{ canSubmit() ? 'Sẵn sàng' : 'Chưa chốt' }}</span>
+        </div>
+        <div class="t-date"><span class="wd">{{ dateParts().day }}</span>{{ dateParts().text }}</div>
+        <div class="t-row"><span>Dịch vụ</span><b>{{ service()?.name || '—' }}</b></div>
+        <div class="t-row"><span>Nhân viên</span><b>{{ staffName() || '—' }}</b></div>
+        <div class="t-row"><span>Giờ</span><b>{{ time() || '—' }}</b></div>
+        <div class="t-row"><span>Khách</span><b>{{ customerName() || '—' }}</b></div>
+        <div class="t-row"><span>Điện thoại</span><b>{{ customerPhone() || '—' }}</b></div>
+        <div class="t-total"><span>Tổng tiền</span><b>{{ (service()?.price ?? 0) | number }} đ</b></div>
+        @if (error()) { <p class="err-box">{{ error() }}</p> }
+        <button type="button" class="confirm" [disabled]="!canSubmit()" (click)="submit()">
+            {{ submitting() ? 'Đang đặt...' : 'Xác nhận đặt lịch' }}
+        </button>
+    </aside>
+</div>
+}

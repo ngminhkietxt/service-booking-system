@@ -1,0 +1,29 @@
+<section class="hero">
+    <h1>Đặt lịch dễ dàng, đúng giờ, đúng người</h1>
+    <p>Chọn dịch vụ, chọn khung giờ còn trống và đặt lịch chỉ trong vài bước.</p>
+    <a class="cta" routerLink="/dat-lich">Đặt lịch ngay</a>
+</section>
+
+<h2 class="section-title">Dịch vụ của chúng tôi</h2>
+
+@if (loading()) {
+<p class="note">Đang tải dịch vụ...</p>
+} @else if (error()) {
+<p class="note error">{{ error() }}</p>
+} @else if (services().length === 0) {
+<p class="note">Hiện chưa có dịch vụ nào.</p>
+} @else {
+<div class="grid">
+    @for (s of services(); track s.id) {
+    <mat-card appearance="outlined">
+        <mat-card-header>
+            <mat-card-title>{{ s.name }}</mat-card-title>
+            <mat-card-subtitle>{{ s.durationMinutes }} phút</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+            <p class="price">{{ s.price | number }} đ</p>
+        </mat-card-content>
+    </mat-card>
+    }
+</div>
+}
