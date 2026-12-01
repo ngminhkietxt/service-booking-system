@@ -1,0 +1,96 @@
+<div class="bar">
+    <h2>Danh sách nhân viên</h2>
+    <button type="button" class="go" (click)="openAdd()">+ Thêm nhân viên</button>
+</div>
+
+@if (message()) { <p class="ok-box">{{ message() }}</p> }
+@if (error()) { <p class="err-box">{{ error() }}</p> }
+
+@if (formOpen()) {
+<section class="panel">
+    <h3>{{ editingId() ? 'Sửa nhân viên' : 'Thêm nhân viên mới' }}</h3>
+    <div class="form">
+        <label>Họ và tên
+            <input type="text" placeholder="Ví dụ: Lê Minh Châu" [(ngModel)]="fullName" />
+        </label>
+        <label>Số điện thoại (không bắt buộc)
+            <input type="tel" placeholder="0901234567" [(ngModel)]="phone" />
+            @if (phoneBad()) { <small class="err">Số điện thoại gồm 10 hoặc 11 số, bắt đầu bằng 0</small> }
+        </label>
+    </div>
+    @if (formError()) { <p class="err-box">{{ formError() }}</p> }
+    <div class="actions">
+        <button type="button" class="go" [disabled]="!valid() || saving()" (click)="save()">{{ saving() ? 'Đang lưu...'
+            : 'Lưu' }}</button>
+        <button type="button" class="ghost" (click)="closeForm()">Đóng</button>
+    </div>
+</section>
+}
+
+@if (assignFor(); as a) {
+<section class="panel">
+    <h3>Dịch vụ mà {{ a.fullName }} làm được</h3>
+    @if (services().length === 0) {
+    <p class="hint">Chưa có dịch vụ nào. Hãy tạo dịch vụ ở tab Dịch vụ trước.</p>
+    }
+    <div class="checks">
+        @for (s of services(); track s.id) {
+        <label class="check" [class.on]="isChosen(s.id)">
+            <input type="checkbox" [checked]="isChosen(s.id)" (change)="toggle(s.id)" />
+            <span><b>{{ s.name }}</b><small>{{ s.durationMinutes }} phút</small></span>
+        </label>
+        }
+    </div>
+    @if (assignError()) { <p class="err-box">{{ assignError() }}</p> }
+    <div class="actions">
+        <button type="button" class="go" [disabled]="assignSaving()" (click)="saveAssign()">{{ assignSaving() ? 'Đang
+            lưu...' : 'Lưu dịch vụ' }}</button>
+        <button type="button" class="ghost" (click)="closeAssign()">Đóng</button>
+    </div>
+</section>
+}
+
+@if (loading()) {
+<p class="hint">Đang tải...</p>
+} @else if (staff().length === 0) {
+<p class="hint">Chưa có nhân viên nào. Bấm "Thêm nhân viên" để tạo.</p>
+} @else {
+<div class="wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Nhân viên</th>
+                <th>Điện thoại</th>
+                <th>Dịch vụ phụ trách</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (s of staff(); track s.id) {
+            <tr>
+                <td class="code">#{{ s.id }}</td>
+                <td>
+                    <div class="who"><span class="avatar">{{ s.fullName.charAt(0) }}</span><b>{{ s.fullName }}</b></div>
+                </td>
+                <td>{{ s.phone || '—' }}</td>
+                <td>
+                    <div class="tags">
+                        @for (sv of (assigned()[s.id] ?? []); track sv.id) {
+                        <span class="tag">{{ sv.name }}</span>
+                        } @empty {
+                        <span class="none">Chưa gán dịch vụ</span>
+                        }
+                    </div>
+                </td>
+                <td class="act">
+                    <button type="button" class="ghost" (click)="openAssign(s)">Dịch vụ</button>
+                    <button type="button" class="ghost" (click)="openEdit(s)">Sửa</button>
+                    <button type="button" class="danger" (click)="remove(s)">Xóa</button>
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+</div>
+}
