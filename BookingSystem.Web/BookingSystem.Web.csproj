@@ -20,5 +20,10 @@
     <ProjectReference Include="..\BookingSystem.BUS\BookingSystem.BUS.csproj" />
     <ProjectReference Include="..\BookingSystem.DTO\BookingSystem.DTO.csproj" />
   </ItemGroup>
-
+  <ItemGroup>
+    <Compile Remove="ClientApp\**" />
+    <Content Remove="ClientApp\**" />
+    <EmbeddedResource Remove="ClientApp\**" />
+    <None Remove="ClientApp\**" />
+  </ItemGroup>
 </Project>

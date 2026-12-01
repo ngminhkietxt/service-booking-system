@@ -4,3 +4,4 @@ obj/
 *.user
 .env
 node_modules/
+BookingSystem.Web/wwwroot/

@@ -33,6 +33,7 @@ builder.Services.AddScoped<StatsBUS>();
 
 var app = builder.Build();
 
+// Biến lỗi nghiệp vụ thành phản hồi JSON có đúng mã (400, 404, 409)
 app.Use(async (context, next) =>
 {
     try
@@ -53,11 +54,16 @@ app.UseSwaggerUI(options =>
     options.RoutePrefix = "swagger";
 });
 
+// Phục vụ giao diện Angular (nằm trong thư mục wwwroot)
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.MapControllers();
 
 app.MapGet("/health", async (BookingDbContext db) =>
     Results.Ok(new { status = "ok", services = await db.Services.CountAsync() }));
 
-app.MapGet("/", () => Results.Redirect("/swagger"));
+// Mọi địa chỉ khác (trừ api, swagger...) trả về trang Angular để nó tự chuyển trang
+app.MapFallbackToFile("{*path:nonfile:regex(^(?!api/|swagger|openapi/|health).*$)}", "index.html");
 
 app.Run();
