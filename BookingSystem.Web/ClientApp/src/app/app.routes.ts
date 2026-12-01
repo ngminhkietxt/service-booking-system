@@ -7,6 +7,7 @@ import { AdminBookings } from './pages/admin/admin-bookings/admin-bookings';
 import { AdminStats } from './pages/admin/admin-stats/admin-stats';
 import { AdminServices } from './pages/admin/admin-services/admin-services';
 import { AdminStaff } from './pages/admin/admin-staff/admin-staff';
+import { AdminShifts } from './pages/admin/admin-shifts/admin-shifts';
 
 export const routes: Routes = [
     { path: '', component: Home },
@@ -21,6 +22,7 @@ export const routes: Routes = [
             { path: 'thong-ke', component: AdminStats },
             { path: 'dich-vu', component: AdminServices },
             { path: 'nhan-vien', component: AdminStaff },
+            { path: 'ca-lam', component: AdminShifts },
         ],
     },
     { path: '**', redirectTo: '' },

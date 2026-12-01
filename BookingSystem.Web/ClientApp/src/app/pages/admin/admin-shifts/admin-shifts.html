@@ -1,0 +1,84 @@
+<div class="bar">
+    <h2>Ca làm việc theo tuần</h2>
+    <button type="button" class="go" (click)="openAdd()">+ Thêm ca</button>
+</div>
+
+<div class="weekbar">
+    <button type="button" class="ghost" (click)="shiftWeek(-1)">← Tuần trước</button>
+    <b class="range">{{ rangeLabel() }}</b>
+    <button type="button" class="ghost" (click)="shiftWeek(1)">Tuần sau →</button>
+    <button type="button" class="ghost" (click)="thisWeek()">Tuần này</button>
+    <span class="count">{{ weekCount() }} ca trong tuần</span>
+</div>
+
+@if (message()) { <p class="ok-box">{{ message() }}</p> }
+@if (error()) { <p class="err-box">{{ error() }}</p> }
+
+@if (formOpen()) {
+<section class="panel">
+    <h3>Thêm ca làm việc</h3>
+    <div class="form">
+        <label>Nhân viên
+            <select [ngModel]="formStaffId()" (ngModelChange)="formStaffId.set($event)">
+                @for (s of staff(); track s.id) { <option [ngValue]="s.id">{{ s.fullName }}</option> }
+            </select>
+        </label>
+        <label>Giờ bắt đầu <input type="time" [(ngModel)]="start" /></label>
+        <label>Giờ kết thúc <input type="time" [(ngModel)]="end" /></label>
+    </div>
+    @if (start() && end() && end() <= start()) { <p class="err">Giờ kết thúc phải sau giờ bắt đầu</p> }
+        <p class="label">Áp dụng cho các ngày (trong tuần đang xem)</p>
+        <div class="chips">
+            @for (d of days(); track d.iso) {
+            <button type="button" class="chip" [class.sel]="formDays().includes(d.iso)" (click)="toggleDay(d.iso)">{{
+                d.name }} {{ d.dm }}</button>
+            }
+        </div>
+        @if (formError()) { <p class="err-box">{{ formError() }}</p> }
+        <div class="actions">
+            <button type="button" class="go" [disabled]="!valid() || saving()" (click)="save()">{{ saving() ? 'Đang
+                lưu...' : 'Lưu ca' }}</button>
+            <button type="button" class="ghost" (click)="formOpen.set(false)">Đóng</button>
+        </div>
+</section>
+}
+
+@if (loading()) {
+<p class="hint">Đang tải...</p>
+} @else if (staff().length === 0) {
+<p class="hint">Chưa có nhân viên nào. Hãy thêm nhân viên ở tab Nhân viên trước.</p>
+} @else {
+<div class="wrap">
+    <table>
+        <thead>
+            <tr>
+                <th class="first">Nhân viên</th>
+                @for (d of days(); track d.iso) {
+                <th [class.today]="d.today">{{ d.name }}<small>{{ d.dm }}</small></th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @for (st of staff(); track st.id) {
+            <tr>
+                <td class="first">
+                    <div class="who"><span class="avatar">{{ st.fullName.charAt(0) }}</span><b>{{ st.fullName }}</b>
+                    </div>
+                </td>
+                @for (d of days(); track d.iso) {
+                <td [class.today]="d.today">
+                    @for (sh of cell(st.id, d.iso); track sh.id) {
+                    <div class="shift">
+                        <span>{{ sh.startTime }}–{{ sh.endTime }}</span>
+                        <button type="button" title="Xóa ca" (click)="removeShift(sh)">×</button>
+                    </div>
+                    }
+                    <button type="button" class="plus" title="Thêm ca" (click)="openAdd(st.id, d.iso)">+</button>
+                </td>
+                }
+            </tr>
+            }
+        </tbody>
+    </table>
+</div>
+}
