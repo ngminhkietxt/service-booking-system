@@ -2,7 +2,7 @@
 FROM node:24-alpine AS web
 WORKDIR /client
 COPY BookingSystem.Web/ClientApp/package*.json ./
-RUN npm ci
+RUN npm install
 COPY BookingSystem.Web/ClientApp/ ./
 RUN npx ng build
 
