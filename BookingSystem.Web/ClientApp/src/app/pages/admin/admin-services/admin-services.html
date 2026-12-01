@@ -1,0 +1,65 @@
+<div class="bar">
+    <h2>Danh sách dịch vụ</h2>
+    <button type="button" class="go" (click)="openAdd()">+ Thêm dịch vụ</button>
+</div>
+
+@if (message()) { <p class="ok-box">{{ message() }}</p> }
+@if (error()) { <p class="err-box">{{ error() }}</p> }
+
+@if (formOpen()) {
+<section class="panel">
+    <h3>{{ editingId() ? 'Sửa dịch vụ' : 'Thêm dịch vụ mới' }}</h3>
+    <div class="form">
+        <label class="full">Tên dịch vụ
+            <input type="text" placeholder="Ví dụ: Gội đầu thư giãn" [(ngModel)]="name" />
+        </label>
+        <label>Giá (đ)
+            <input type="number" min="0" step="1000" [(ngModel)]="price" />
+        </label>
+        <label>Thời lượng (phút)
+            <input type="number" min="1" max="1440" step="5" [(ngModel)]="duration" />
+        </label>
+    </div>
+    @if (formError()) { <p class="err-box">{{ formError() }}</p> }
+    <div class="actions">
+        <button type="button" class="go" [disabled]="!valid() || saving()" (click)="save()">
+            {{ saving() ? 'Đang lưu...' : 'Lưu' }}
+        </button>
+        <button type="button" class="ghost" (click)="closeForm()">Đóng</button>
+    </div>
+</section>
+}
+
+@if (loading()) {
+<p class="hint">Đang tải...</p>
+} @else if (items().length === 0) {
+<p class="hint">Chưa có dịch vụ nào. Bấm "Thêm dịch vụ" để tạo dịch vụ đầu tiên.</p>
+} @else {
+<div class="wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Tên dịch vụ</th>
+                <th>Giá</th>
+                <th>Thời lượng</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (s of items(); track s.id) {
+            <tr>
+                <td class="code">#{{ s.id }}</td>
+                <td><b>{{ s.name }}</b></td>
+                <td>{{ s.price | number }} đ</td>
+                <td>{{ s.durationMinutes }} phút</td>
+                <td class="act">
+                    <button type="button" class="ghost" (click)="openEdit(s)">Sửa</button>
+                    <button type="button" class="danger" (click)="remove(s)">Xóa</button>
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+</div>
+}

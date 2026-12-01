@@ -5,6 +5,7 @@ import { Lookup } from './pages/lookup/lookup';
 import { AdminLayout } from './pages/admin/admin-layout/admin-layout';
 import { AdminBookings } from './pages/admin/admin-bookings/admin-bookings';
 import { AdminStats } from './pages/admin/admin-stats/admin-stats';
+import { AdminServices } from './pages/admin/admin-services/admin-services';
 
 export const routes: Routes = [
     { path: '', component: Home },
@@ -17,6 +18,7 @@ export const routes: Routes = [
             { path: '', redirectTo: 'lich-hen', pathMatch: 'full' },
             { path: 'lich-hen', component: AdminBookings },
             { path: 'thong-ke', component: AdminStats },
+            { path: 'dich-vu', component: AdminServices },
         ],
     },
     { path: '**', redirectTo: '' },
