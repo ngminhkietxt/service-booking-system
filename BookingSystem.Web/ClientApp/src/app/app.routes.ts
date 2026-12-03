@@ -8,14 +8,18 @@ import { AdminStats } from './pages/admin/admin-stats/admin-stats';
 import { AdminServices } from './pages/admin/admin-services/admin-services';
 import { AdminStaff } from './pages/admin/admin-staff/admin-staff';
 import { AdminShifts } from './pages/admin/admin-shifts/admin-shifts';
+import { Login } from './pages/login/login';
+import { Register } from './pages/register/register';
+import { adminGuard, loggedInGuard } from './auth.guard';
 
 export const routes: Routes = [
     { path: '', component: Home },
-    { path: 'dat-lich', component: Book },
-    { path: 'tra-cuu', component: Lookup },
+    { path: 'dat-lich', component: Book, canActivate: [loggedInGuard] },
+    { path: 'tra-cuu', component: Lookup, canActivate: [loggedInGuard] },
     {
         path: 'quan-ly',
         component: AdminLayout,
+        canActivate: [adminGuard],
         children: [
             { path: '', redirectTo: 'lich-hen', pathMatch: 'full' },
             { path: 'lich-hen', component: AdminBookings },
@@ -25,5 +29,7 @@ export const routes: Routes = [
             { path: 'ca-lam', component: AdminShifts },
         ],
     },
+    { path: 'dang-nhap', component: Login },
+    { path: 'dang-ky', component: Register },
     { path: '**', redirectTo: '' },
 ];

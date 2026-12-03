@@ -5,7 +5,16 @@
       <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">Trang chủ</a>
       <a routerLink="/dat-lich" routerLinkActive="on">Đặt lịch</a>
       <a routerLink="/tra-cuu" routerLinkActive="on">Tra cứu</a>
+      @if (auth.isAdmin()) {
       <a routerLink="/quan-ly" routerLinkActive="on">Quản lý</a>
+      }
+      @if (auth.user(); as u) {
+      <span style="align-self:center;font-size:14px;color:#6b7a86;margin:0 4px">Xin chào, {{ u.fullName }}</span>
+      <a style="cursor:pointer" (click)="auth.logout()">Đăng xuất</a>
+      } @else {
+      <a routerLink="/dang-nhap" routerLinkActive="on">Đăng nhập</a>
+      <a routerLink="/dang-ky" routerLinkActive="on">Đăng ký</a>
+      }
     </nav>
   </div>
 </header>

@@ -1,0 +1,42 @@
+<section class="auth">
+    <div class="auth-card">
+        <aside class="auth-side">
+            <a class="brand" routerLink="/"><span class="mark">SB</span>Salon Booking</a>
+            <h1>Hệ thống đặt lịch dịch vụ</h1>
+            <p>Tạo tài khoản để đặt lịch nhanh, xem lại lịch sử và đổi hoặc hủy lịch hẹn của bạn bất cứ lúc nào.</p>
+            <p class="side-foot">© 2026 Salon Booking</p>
+        </aside>
+
+        <div class="auth-form">
+            <span class="tag">Tạo tài khoản</span>
+            <h2>Đăng ký</h2>
+            <p class="sub">Số điện thoại của bạn sẽ là tên đăng nhập.</p>
+
+            @if (error()) {
+            <div class="alert">{{ error() }}</div>
+            }
+
+            <form (ngSubmit)="submit()">
+                <label for="n">Họ và tên</label>
+                <input id="n" name="fullName" autocomplete="name" placeholder="VD: Nguyễn Văn A" [ngModel]="fullName()"
+                    (ngModelChange)="fullName.set($event)" />
+
+                <label for="ph">Số điện thoại</label>
+                <input id="ph" name="phone" autocomplete="tel" placeholder="VD: 0912345678" [ngModel]="phone()"
+                    (ngModelChange)="phone.set($event)" />
+
+                <label for="pw">Mật khẩu</label>
+                <input id="pw" name="password" type="password" autocomplete="new-password"
+                    placeholder="Tối thiểu 6 ký tự" [ngModel]="password()" (ngModelChange)="password.set($event)" />
+
+                <label for="cf">Nhập lại mật khẩu</label>
+                <input id="cf" name="confirm" type="password" autocomplete="new-password"
+                    placeholder="Nhập lại mật khẩu" [ngModel]="confirm()" (ngModelChange)="confirm.set($event)" />
+
+                <button type="submit" [disabled]="loading()">{{ loading() ? 'Đang đăng ký...' : 'Đăng ký' }}</button>
+            </form>
+
+            <p class="alt">Đã có tài khoản? <a routerLink="/dang-nhap">Đăng nhập</a></p>
+        </div>
+    </div>
+</section>

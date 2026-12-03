@@ -1,0 +1,36 @@
+<section class="auth">
+    <div class="auth-card">
+        <aside class="auth-side">
+            <a class="brand" routerLink="/"><span class="mark">SB</span>Salon Booking</a>
+            <h1>Hệ thống đặt lịch dịch vụ</h1>
+            <p>Đặt lịch nhanh với nhân viên phù hợp, xem giờ trống theo thời gian thực và theo dõi lịch hẹn của bạn tại
+                một nơi.</p>
+            <p class="side-foot">© 2026 Salon Booking</p>
+        </aside>
+
+        <div class="auth-form">
+            <span class="tag">Xác thực tài khoản</span>
+            <h2>Đăng nhập</h2>
+            <p class="sub">Khách hàng dùng số điện thoại đã đăng ký làm tên đăng nhập.</p>
+
+            @if (error()) {
+            <div class="alert">{{ error() }}</div>
+            }
+
+            <form (ngSubmit)="submit()">
+                <label for="u">Tên đăng nhập</label>
+                <input id="u" name="username" autocomplete="username" placeholder="VD: 0912345678 hoặc admin"
+                    [ngModel]="username()" (ngModelChange)="username.set($event)" />
+
+                <label for="p">Mật khẩu</label>
+                <input id="p" name="password" type="password" autocomplete="current-password"
+                    placeholder="Nhập mật khẩu" [ngModel]="password()" (ngModelChange)="password.set($event)" />
+
+                <button type="submit" [disabled]="loading()">{{ loading() ? 'Đang đăng nhập...' : 'Đăng nhập'
+                    }}</button>
+            </form>
+
+            <p class="alt">Chưa có tài khoản? <a routerLink="/dang-ky">Đăng ký</a></p>
+        </div>
+    </div>
+</section>
