@@ -1,11 +1,13 @@
 using BookingSystem.BUS;
 using BookingSystem.DTO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookingSystem.Web.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = "admin")]
 public class ShiftsController : ControllerBase
 {
     private readonly ShiftBUS _bus;

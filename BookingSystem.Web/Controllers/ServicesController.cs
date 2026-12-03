@@ -1,11 +1,13 @@
 using BookingSystem.BUS;
 using BookingSystem.DTO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookingSystem.Web.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = "admin")]
 public class ServicesController : ControllerBase
 {
     private readonly ServiceBUS _bus;
@@ -13,11 +15,13 @@ public class ServicesController : ControllerBase
     public ServicesController(ServiceBUS bus) => _bus = bus;
 
     // GET api/services
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<List<ServiceResponse>>> GetAll() =>
         Ok(await _bus.GetAllAsync());
 
     // GET api/services/1
+    [AllowAnonymous]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ServiceResponse>> GetById(int id)
     {

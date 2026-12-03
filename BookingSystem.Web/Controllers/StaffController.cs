@@ -1,11 +1,13 @@
 using BookingSystem.BUS;
 using BookingSystem.DTO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookingSystem.Web.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = "admin")]
 public class StaffController : ControllerBase
 {
     private readonly StaffBUS _bus;
@@ -13,11 +15,13 @@ public class StaffController : ControllerBase
     public StaffController(StaffBUS bus) => _bus = bus;
 
     // GET api/staff
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<List<StaffResponse>>> GetAll() =>
         Ok(await _bus.GetAllAsync());
 
     // GET api/staff/1
+    [AllowAnonymous]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<StaffResponse>> GetById(int id)
     {
@@ -49,9 +53,10 @@ public class StaffController : ControllerBase
             : NotFound(new { error = "Không tìm thấy nhân viên" });
 
     // GET api/staff/1/services
+    [AllowAnonymous]
     [HttpGet("{id:int}/services")]
     public async Task<ActionResult<List<ServiceResponse>>> GetServices(int id) =>
-        Ok(await _bus.GetServicesAsync(id));
+       Ok(await _bus.GetServicesAsync(id));
 
     // PUT api/staff/1/services
     [HttpPut("{id:int}/services")]
