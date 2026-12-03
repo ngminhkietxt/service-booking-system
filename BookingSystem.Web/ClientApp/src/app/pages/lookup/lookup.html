@@ -2,7 +2,7 @@
     <h1>Tra cứu lịch hẹn</h1>
     <p>Nhập số điện thoại đã dùng khi đặt lịch để xem, đổi hoặc hủy lịch.</p>
 </div>
-
+@if (!isCustomer) {
 <section class="search">
     <input type="tel" placeholder="Số điện thoại, ví dụ 0901234567" [(ngModel)]="phone" (keyup.enter)="search()" />
     <button type="button" class="go" [disabled]="!phoneOk() || loading()" (click)="search()">
@@ -11,7 +11,7 @@
 </section>
 @if (phone() && !phoneOk()) {
 <p class="err">Số điện thoại gồm 10 hoặc 11 số, bắt đầu bằng 0</p>
-}
+}}
 @if (error()) { <p class="err-box">{{ error() }}</p> }
 @if (message()) { <p class="ok-box">{{ message() }}</p> }
 

@@ -3,6 +3,7 @@ import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../api.service';
 import { AvailabilityResponse, BookingResponse, STATUS_LABELS } from '../../models';
+import { AuthService } from '../../auth.service';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const today = () => {
@@ -18,6 +19,9 @@ const today = () => {
 })
 export class Lookup {
   private api = inject(ApiService);
+  private auth = inject(AuthService);
+  // Khách đã đăng nhập: tự xem lịch của chính mình, không cần nhập số điện thoại
+  isCustomer = this.auth.user()?.role === 'customer';
   labels = STATUS_LABELS;
   filters = [{ key: '', label: 'Tất cả' }, ...Object.entries(STATUS_LABELS).map(([key, label]) => ({ key, label }))];
   minDate = today();
@@ -39,6 +43,14 @@ export class Lookup {
   pick = signal<{ staffId: number; time: string } | null>(null);
   editError = signal('');
   saving = signal(false);
+
+  constructor() {
+    const u = this.auth.user();
+    if (u?.role === 'customer' && u.phone) {
+      this.phone.set(u.phone);
+      this.search();
+    }
+  }
 
   canChange(b: BookingResponse) {
     return b.status === 'pending' || b.status === 'confirmed';

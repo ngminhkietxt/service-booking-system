@@ -97,9 +97,10 @@
                 <h2>Thông tin của bạn</h2>
             </header>
             <div class="form">
-                <label>Họ và tên<input type="text" placeholder="Nguyễn Văn A" [(ngModel)]="customerName" /></label>
+                <label>Họ và tên<input type="text" placeholder="Nguyễn Văn A" [(ngModel)]="customerName"
+                        [readonly]="locked" /></label>
                 <label>Số điện thoại
-                    <input type="tel" placeholder="0901234567" [(ngModel)]="customerPhone" />
+                    <input type="tel" placeholder="0901234567" [(ngModel)]="customerPhone" [readonly]="locked" />
                     @if (customerPhone() && !phoneOk()) { <small class="err">Số điện thoại gồm 10 hoặc 11 số, bắt đầu
                         bằng 0</small> }
                 </label>

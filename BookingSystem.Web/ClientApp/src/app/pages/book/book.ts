@@ -3,6 +3,7 @@ import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../api.service';
 import { AvailabilityResponse, BookingResponse, Service, StaffSlots } from '../../models';
+import { AuthService } from '../../auth.service';
 
 const DAY_NAMES = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -16,6 +17,9 @@ const toIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.
 })
 export class Book {
   private api = inject(ApiService);
+  private auth = inject(AuthService);
+  // Khách đã đăng nhập: tên và số điện thoại lấy từ tài khoản, không cho sửa
+  locked = this.auth.user()?.role === 'customer';
 
   services = signal<Service[]>([]);
   loadError = signal('');
@@ -60,6 +64,7 @@ export class Book {
   );
 
   constructor() {
+    this.fillCustomer();
     this.date.set(this.days[0].iso);
     this.api.getServices().subscribe({
       next: (list) => this.services.set(list),
@@ -132,15 +137,23 @@ export class Book {
         },
       });
   }
-
+  private fillCustomer() {
+    const u = this.auth.user();
+    if (u?.role === 'customer') {
+      this.customerName.set(u.fullName);
+      this.customerPhone.set(u.phone ?? '');
+    } else {
+      this.customerName.set('');
+      this.customerPhone.set('');
+    }
+  }
   reset() {
     this.result.set(null);
     this.service.set(null);
     this.availability.set(null);
     this.staffId.set(null);
     this.time.set('');
-    this.customerName.set('');
-    this.customerPhone.set('');
+    this.fillCustomer();
     this.note.set('');
     this.error.set('');
     this.date.set(this.days[0].iso);
