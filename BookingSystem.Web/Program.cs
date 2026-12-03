@@ -1,7 +1,11 @@
+using System.Text;
 using BookingSystem.BUS;
 using BookingSystem.DAO;
 using BookingSystem.DAO.Models;
+using BookingSystem.Web;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,7 +21,35 @@ builder.Services.AddDbContext<BookingDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection"),
         npgsql => npgsql.EnableRetryOnFailure(3, TimeSpan.FromSeconds(5), null)));
 
+// Xác thực bằng token JWT
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
+    throw new InvalidOperationException("Thiếu cấu hình Jwt:Key (tối thiểu 32 ký tự)");
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = JwtTokenService.Issuer,
+            ValidateAudience = true,
+            ValidAudience = JwtTokenService.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            ClockSkew = TimeSpan.FromMinutes(1),
+            NameClaimType = "name",
+            RoleClaimType = "role"
+        };
+    });
+builder.Services.AddAuthorization();
+builder.Services.AddSingleton<JwtTokenService>();
+
 // Đăng ký DAO và BUS
+builder.Services.AddScoped<AuthDAO>();
+builder.Services.AddScoped<AuthBUS>();
 builder.Services.AddScoped<ServiceDAO>();
 builder.Services.AddScoped<ServiceBUS>();
 builder.Services.AddScoped<StaffDAO>();
@@ -32,6 +64,27 @@ builder.Services.AddScoped<StatsDAO>();
 builder.Services.AddScoped<StatsBUS>();
 
 var app = builder.Build();
+
+// Tạo sẵn tài khoản admin (mật khẩu lấy từ cấu hình Admin:Password)
+using (var scope = app.Services.CreateScope())
+{
+    var adminPassword = app.Configuration["Admin:Password"];
+    if (string.IsNullOrEmpty(adminPassword))
+    {
+        app.Logger.LogWarning("Chưa có cấu hình Admin:Password nên chưa tạo tài khoản admin");
+    }
+    else
+    {
+        try
+        {
+            await scope.ServiceProvider.GetRequiredService<AuthBUS>().EnsureAdminAsync(adminPassword);
+        }
+        catch (Exception ex)
+        {
+            app.Logger.LogError(ex, "Không tạo được tài khoản admin");
+        }
+    }
+}
 
 // Biến lỗi nghiệp vụ thành phản hồi JSON có đúng mã (400, 404, 409)
 app.Use(async (context, next) =>
@@ -57,6 +110,9 @@ app.UseSwaggerUI(options =>
 // Phục vụ giao diện Angular (nằm trong thư mục wwwroot)
 app.UseDefaultFiles();
 app.UseStaticFiles();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 

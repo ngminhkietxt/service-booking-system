@@ -19,6 +19,8 @@ public partial class BookingDbContext : DbContext
 
     public virtual DbSet<Staff> Staff { get; set; }
 
+    public virtual DbSet<User> Users { get; set; }
+
     public virtual DbSet<WorkShift> WorkShifts { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -140,6 +142,38 @@ public partial class BookingDbContext : DbContext
                         j.IndexerProperty<int>("StaffId").HasColumnName("staff_id");
                         j.IndexerProperty<int>("ServiceId").HasColumnName("service_id");
                     });
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("users_pkey");
+
+            entity.ToTable("users");
+
+            entity.HasIndex(e => e.Username, "users_username_key").IsUnique();
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("now()")
+                .HasColumnName("created_at");
+            entity.Property(e => e.CustomerId).HasColumnName("customer_id");
+            entity.Property(e => e.FullName)
+                .HasMaxLength(100)
+                .HasColumnName("full_name");
+            entity.Property(e => e.PasswordHash)
+                .HasMaxLength(200)
+                .HasColumnName("password_hash");
+            entity.Property(e => e.Role)
+                .HasMaxLength(20)
+                .HasDefaultValueSql("'customer'::character varying")
+                .HasColumnName("role");
+            entity.Property(e => e.Username)
+                .HasMaxLength(50)
+                .HasColumnName("username");
+
+            entity.HasOne(d => d.Customer).WithMany(p => p.Users)
+                .HasForeignKey(d => d.CustomerId)
+                .HasConstraintName("users_customer_id_fkey");
         });
 
         modelBuilder.Entity<WorkShift>(entity =>
