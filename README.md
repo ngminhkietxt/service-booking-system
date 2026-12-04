@@ -9,10 +9,13 @@ Hệ thống cho phép khách hàng đặt lịch sử dụng dịch vụ (cắt
 - Chống đặt trùng giờ, chống tạo ca chồng giờ.
 - Quản lý vòng đời lịch hẹn: pending → confirmed → in_progress → completed (hoặc cancelled).
 - Tra cứu lịch sử theo số điện thoại và thống kê doanh thu.
+- Đăng ký, đăng nhập và phân quyền theo 2 vai trò: khách hàng và quản lý.
 
 ## Công nghệ
 - **Backend:** ASP.NET Core Web API (.NET 10)
+- **Giao diện:** Angular (nằm trong `BookingSystem.Web/ClientApp`)
 - **ORM:** Entity Framework Core
+- **Xác thực:** JWT (JwtBearer), mật khẩu băm bằng BCrypt
 - **Database:** PostgreSQL trên Neon
 - **Triển khai:** Render (đóng gói bằng Docker)
 - **Tài liệu API:** Swagger / OpenAPI
@@ -28,7 +31,7 @@ Hệ thống cho phép khách hàng đặt lịch sử dụng dịch vụ (cắt
 Luồng xử lý một yêu cầu: Controller → BUS → DAO → Database.
 
 ## Thiết kế database
-Gồm 6 bảng (câu lệnh tạo bảng nằm ở `database/schema.sql`):
+Gồm 7 bảng (câu lệnh tạo bảng nằm ở `database/schema.sql`):
 
 | Bảng | Nội dung |
 |---|---|
@@ -38,10 +41,37 @@ Gồm 6 bảng (câu lệnh tạo bảng nằm ở `database/schema.sql`):
 | staff_services | Nhân viên làm được những dịch vụ nào |
 | work_shifts | Ca làm việc của nhân viên theo ngày |
 | bookings | Lịch hẹn, kèm trạng thái và giá tại thời điểm đặt |
+| users | Tài khoản đăng nhập (username, mật khẩu đã băm, vai trò admin/customer, liên kết tới customers) |
 
 Việc chống đặt trùng giờ được kiểm tra 2 lớp: trong code (tầng BUS) và bằng ràng buộc `EXCLUDE` của PostgreSQL trên bảng `bookings`. Nhờ vậy dù hai người đặt cùng một lúc vẫn không thể trùng giờ.
 
+## Đăng nhập và phân quyền
+
+Hệ thống có đăng ký, đăng nhập bằng JWT và 2 vai trò:
+
+- **customer** (khách hàng): đăng ký bằng họ tên, số điện thoại và mật khẩu; tên đăng nhập là số điện thoại. Chỉ xem, đặt, đổi, hủy lịch của chính mình.
+- **admin** (quản lý): tài khoản `admin`, tạo tự động khi ứng dụng khởi động. Quản lý dịch vụ, nhân viên, ca làm, trạng thái lịch hẹn và xem thống kê.
+
+Các API khác gửi kèm token trong tiêu đề `Authorization: Bearer <token>`. Chưa đăng nhập trả 401; không đủ quyền trả 403. Các API xem dịch vụ và nhân viên (GET) không cần đăng nhập.
+
+### Cấu hình cần có
+
+Không ghi giá trị thật vào mã nguồn. Cần 3 cấu hình:
+
+- `ConnectionStrings:DefaultConnection`: chuỗi kết nối cơ sở dữ liệu
+- `Jwt:Key`: khóa ký token
+- `Admin:Password`: mật khẩu tài khoản admin
+
+Chạy trên máy: dùng `dotnet user-secrets`. Chạy trên Render: đặt biến môi trường `ConnectionStrings__DefaultConnection`, `Jwt__Key`, `Admin__Password`.
+
 ## Danh sách API
+
+### Xác thực (Auth)
+| Phương thức | Đường dẫn | Chức năng |
+|---|---|---|
+| POST | /api/Auth/register | Đăng ký tài khoản khách hàng (báo 409 nếu số điện thoại đã đăng ký) |
+| POST | /api/Auth/login | Đăng nhập, trả về token (sai thông tin báo 401) |
+| GET | /api/Auth/me | Xem tài khoản đang đăng nhập |
 
 ### Dịch vụ (Services)
 | Phương thức | Đường dẫn | Chức năng |
@@ -103,10 +133,12 @@ Lưu ý: máy chủ dùng gói miễn phí của Render nên tự ngủ khi khô
 ## Cách chạy trên máy
 Yêu cầu: .NET 10 SDK và một database PostgreSQL (ví dụ Neon miễn phí).
 
-1. Tạo database, rồi chạy nội dung file `database/schema.sql` trong trình soạn SQL của database đó.
-2. Lưu chuỗi kết nối vào user-secrets (không ghi vào code và không đưa lên GitHub):
+1. Tạo database, rồi chạy nội dung file `database/schema.sql` trong trình soạn SQL của database đó (gồm cả bảng `users`).
+2. Lưu các cấu hình bí mật vào user-secrets (không ghi vào code và không đưa lên GitHub):
 ```
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=...;Database=...;Username=...;Password=...;SSL Mode=Require" --project BookingSystem.Web
+dotnet user-secrets set "Jwt:Key" "<chuoi-bi-mat-dai-it-nhat-32-ky-tu>" --project BookingSystem.Web
+dotnet user-secrets set "Admin:Password" "<mat-khau-admin>" --project BookingSystem.Web
 ```
 3. Chạy ứng dụng:
 ```
@@ -116,10 +148,10 @@ dotnet run --project BookingSystem.Web
 
 ## Triển khai
 - Database: Neon (PostgreSQL miễn phí).
-- API: Render, build bằng `Dockerfile` ở thư mục gốc. Chuỗi kết nối được cấu hình bằng biến môi trường `ConnectionStrings__DefaultConnection` trên Render.
+- API: Render, build bằng `Dockerfile` ở thư mục gốc. Cấu hình bằng biến môi trường trên Render: `ConnectionStrings__DefaultConnection`, `Jwt__Key`, `Admin__Password`.
 
 ## Kiểm thử
-Kết quả kiểm thử API (25 trường hợp đúng và sai) xem tại [docs/test-cases.md](docs/test-cases.md).
+Kết quả kiểm thử API (25 trường hợp đúng và sai) xem tại [docs/test-cases.md](docs/test-cases.md). Các ca này được làm trước khi có đăng nhập; sau khi bật phân quyền, các API cần gửi kèm token.
 
 ## Thành viên và phân công
 | Thành viên | Công việc |
@@ -127,3 +159,4 @@ Kết quả kiểm thử API (25 trường hợp đúng và sai) xem tại [docs
 | Nguyễn Minh Kiệt | Thiết kế database, xây dựng API (4 tầng), triển khai lên Neon và Render |
 | Lương Gia Hân | Kiểm thử API, lập bảng kiểm thử (docs/test-cases.md) |
 | Ngô Phan Trâm Anh | Viết README, làm slide thuyết trình |
+| Cả nhóm | Bổ sung đăng ký, đăng nhập và phân quyền |
