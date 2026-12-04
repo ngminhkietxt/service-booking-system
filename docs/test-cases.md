@@ -4,6 +4,8 @@ Người test: Lương Gia Hân
 Ngày test: 28/11/2026
 Công cụ: Swagger (https://service-booking-api-rql0.onrender.com/swagger)
 
+Lưu ý: 25 ca dưới đây được test khi hệ thống chưa yêu cầu đăng nhập. Sau khi bật phân quyền, các API cần gửi kèm token (xem phần "Test đăng nhập và phân quyền" ở cuối file).
+
 | STT | Chức năng | Dữ liệu nhập | Kết quả mong đợi | Kết quả thực tế | Đạt? |
 |---|---|---|---|---|---|
 | 1 | Dịch vụ - Xem danh sách | Không có | 200, trả về danh sách dịch vụ | 200, trả về 1 dịch vụ (id=1, Cắt tóc nam) | Đạt |
@@ -31,3 +33,18 @@ Công cụ: Swagger (https://service-booking-api-rql0.onrender.com/swagger)
 | 23 | Thống kê | from=2026-12-01, to=2026-12-31 | 200, trả về tổng lượt đặt (không tính lịch hủy), số hoàn thành, số hủy, doanh thu (chỉ tính lịch hoàn thành) | 200, totalBookings=1, completed=1, cancelled=1, revenue=120000 | Đạt |
 | 24 | Thống kê - from sau to | from=2026-12-31, to=2026-12-01 | 400 | 400, báo "to phải sau hoặc bằng from" | Đạt |
 | 25 | Dịch vụ - Xóa (id=2) | id=2 (dịch vụ do Hân tạo) | 200, xóa thành công | 200, báo "Đã xóa dịch vụ" | Đạt |
+
+## Test đăng nhập và phân quyền
+
+Công cụ: curl và giao diện web. Các API quản trị cần token (header `Authorization: Bearer <token>`).
+
+| STT | Chức năng | Dữ liệu nhập | Kết quả mong đợi | Kết quả thực tế | Đạt? |
+|---|---|---|---|---|---|
+| 26 | Đăng ký khách mới | Họ tên, SĐT hợp lệ, mật khẩu | Thành công, tạo tài khoản customer | Đúng như mong đợi | Đạt |
+| 27 | Đăng ký trùng SĐT | SĐT đã đăng ký | 409 | Đúng như mong đợi | Đạt |
+| 28 | Đăng ký sai SĐT | SĐT thiếu số hoặc không bắt đầu bằng 0 | 400 | Đúng như mong đợi | Đạt |
+| 29 | Đăng nhập đúng | SĐT và mật khẩu đúng | 200, trả về token | Đúng như mong đợi | Đạt |
+| 30 | Đăng nhập sai mật khẩu | Mật khẩu sai | 401 | Đúng như mong đợi | Đạt |
+| 31 | Gọi API khi chưa đăng nhập | GET /api/Bookings, không có token | 401 | Đúng như mong đợi | Đạt |
+| 32 | Khách gọi API của quản lý | Token khách hàng, GET /api/Stats | 403 | Đúng như mong đợi | Đạt |
+| 33 | Quản lý gọi API của quản lý | Token admin, GET /api/Stats | 200 | Đúng như mong đợi | Đạt |
