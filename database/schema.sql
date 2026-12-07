@@ -56,3 +56,13 @@ CREATE TABLE bookings (
     tstzrange(start_time, end_time) WITH &&
   ) WHERE (status <> 'cancelled')
 );
+
+CREATE TABLE users (
+  id SERIAL PRIMARY KEY,
+  username VARCHAR(50) UNIQUE NOT NULL,
+  password_hash VARCHAR(200) NOT NULL,
+  full_name VARCHAR(100) NOT NULL,
+  role VARCHAR(20) NOT NULL DEFAULT 'customer' CHECK (role IN ('admin', 'customer')),
+  customer_id INT REFERENCES customers(id),
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
